@@ -95,7 +95,7 @@ class XpathDataModelCreator(private val textToKeyCache: TextToKeyCache) {
             .forEach { field ->
                 try {
                     field.isAccessible = true
-                    val attributeName = field.name.replace("$", "_").toLowerCase()
+                    val attributeName = field.name.replace("$", "_").lowercase()
                     val value = field.get(this)?.toString()?.let {
                         if (it.contains(".svg")) {
                             return@let it

@@ -5,8 +5,6 @@ plugins {
 }
 
 repositories {
-    maven("https://repo.labs.intellij.net/intellij")
-
     intellijPlatform {
         defaultRepositories()
     }
@@ -25,8 +23,14 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.0")
 
     intellijPlatform {
-        intellijIdeaCommunity("2024.1")
+        val localIdePath = providers.gradleProperty("localIdePath").orNull
+        if (localIdePath != null) local(localIdePath)
+        else intellijIdea(providers.gradleProperty("ideVersion").get())
     }
+}
+
+tasks.named<Jar>("jar") {
+    exclude("META-INF/plugin.xml")
 }
 
 // Create sources Jar from main kotlin sources

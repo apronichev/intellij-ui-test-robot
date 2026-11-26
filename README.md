@@ -12,6 +12,18 @@ If you have any questions, feel free to post them in our [Slack Channel](https:/
 
 ## Quick Start
 
+This fork's example targets IntelliJ IDEA 2026.3. Since 2025.3, Community and Ultimate share one IDEA distribution;
+Ultimate features are enabled by a subscription. Gradle downloads the configured 2026.3 IDE automatically, or you can
+use an existing installation with `-PlocalIdePath="/path/to/IntelliJ IDEA.app"` on both commands below.
+
+For tests that need Ultimate features, activate the sandboxed IDE with your JetBrains Account or pass the path to an
+offline subscription key when launching it:
+
+`./gradlew -Porg.jetbrains.intellij.platform.subscriptionKey=/absolute/path/to/idea.key ui-test-example:runIdeForUiTests`
+
+Keep the key file outside this checkout. Without activation, the sandbox runs IDEA in free mode and disables
+`com.intellij.modules.ultimate`.
+
 The first thing we need to do is to launch the IDE. Because the `runIdeForUiTests` task is blocking, we can run it as an asynchronous
 process:
 
@@ -20,6 +32,34 @@ process:
 Next, we can start the tests. Since they run locally, you need to make sure that the Welcome Frame is visible on the screen:
 
 `./gradlew ui-test-example:test`
+
+To check the forked Robot Server and client against IDEA 2026.3 without mouse input, run
+`./gradlew ui-test-example:test --tests org.intellij.examples.simple.plugin.RobotServerCompatibilityTest` while the IDE is running.
+
+To run the [Debug your first Java application](https://www.jetbrains.com/help/idea/debugging-your-first-java-application.html)
+scenario, set `JAVA_HOME` to a JDK 25 installation in the test terminal, start `ui-test-example:runIdeForUiTests`, then run:
+
+`./gradlew ui-test-example:test --tests org.intellij.examples.simple.plugin.DebugFirstJavaAppTest`
+
+`runIdeForUiTests` leaves IDEA on the Home screen and waits; run the test command in a second terminal. The test task
+always executes against the live IDE, even when Gradle would otherwise mark an earlier result **UP-TO-DATE**.
+
+The test follows the tutorial through IDEA's UI: Home screen **New → Project**, Java, Maven, JDK 25, sample code,
+Project view, editor paste, Run, breakpoint gutter, **Modify Run Configuration**, Program arguments, Debug, Step Into,
+source correction, Stop, and a final Run that prints `2.0`. It reads debugger state and console text through IDEA APIs
+for assertions. It invokes IDEA's **Run** action for the first run, which checks the action's behavior but not the physical
+shortcut. If JDK 25 is not already selected, it sets the verified JDK chooser item through Swing because synthetic list
+and key events do not change this popup in the macOS sandbox. Project creation, source edits, run configuration changes,
+debugging, and stepping use UI controls or their actions. The Java debugger scenario works in IDEA's free mode; a licensed
+sandbox is needed for Ultimate-only tests.
+
+In 2026.3, the first **Run** action may open **Create Run Configuration: 'Main'** or start immediately. The test handles
+both observed paths. **Modify Run Configuration** can then open a **Create** or **Edit Run Configuration** dialog. The
+[topic](https://www.jetbrains.com/help/idea/debugging-your-first-java-application.html) does not mention the optional
+first-run dialog. The test requires an installed JDK 25 and selects it in the wizard; it does not exercise the conditional
+**Add JDK** or **Download JDK** paths. It checks values in **Threads & Variables**, but not the visual placement of inline
+values. JetBrains Help's raw HTML shows Windows shortcut text; its keymap selector replaces that text for macOS and other
+keymaps.
 
 Alternatively, you can run all tasks at once with the following command:
 

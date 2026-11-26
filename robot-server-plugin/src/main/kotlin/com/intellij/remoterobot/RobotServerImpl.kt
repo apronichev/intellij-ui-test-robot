@@ -26,7 +26,6 @@ import io.ktor.server.plugins.defaultheaders.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.util.pipeline.*
 import org.assertj.swing.exception.ComponentLookupException
 import java.text.DateFormat
 
@@ -35,11 +34,7 @@ class RobotServerImpl(private val serverHost: String, private val serverPort: In
     private val encryptor: Encryptor by lazy { EncryptorFactory().getInstance() }
 
     fun startServer() {
-        embeddedServer(Netty, host = serverHost, port = serverPort, configure = {
-            connectionGroupSize = 1
-            workerGroupSize = 1
-            callGroupSize = 1
-        }) {
+        embeddedServer(Netty, host = serverHost, port = serverPort) {
             install(DefaultHeaders)
             install(ContentNegotiation) {
                 gson {
@@ -326,12 +321,12 @@ class RobotServerImpl(private val serverHost: String, private val serverPort: In
         }.start(wait = false)
     }
 
-    private suspend fun PipelineContext<*, ApplicationCall>.hierarchy() {
+    private suspend fun RoutingContext.hierarchy() {
         val doc = XpathDataModelCreator(TextToKeyCache).create(null)
         call.respondText(doc.convertToHtml(), ContentType.Text.Html)
     }
 
-    private suspend fun PipelineContext<*, ApplicationCall>.recorder() {
+    private suspend fun RoutingContext.recorder() {
         val body = """
             <html>
             <body>

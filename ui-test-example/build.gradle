@@ -19,15 +19,13 @@ repositories {
 }
 
 
-def remoteRobotVersion = "0.11.23"
-
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(25)
 }
 
 dependencies {
-    testImplementation 'com.intellij.remoterobot:remote-robot:' + remoteRobotVersion
-    testImplementation 'com.intellij.remoterobot:remote-fixtures:' + remoteRobotVersion
+    testImplementation project(':remote-robot')
+    testImplementation project(':remote-fixtures')
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
@@ -40,7 +38,11 @@ dependencies {
     implementation 'com.automation-remarks:video-recorder-junit5:2.0'
 
     intellijPlatform {
-        intellijIdeaCommunity("2024.1")
+        if (project.hasProperty('localIdePath')) {
+            local(project.property('localIdePath').toString())
+        } else {
+            intellijIdea(project.property('ideVersion').toString())
+        }
     }
 }
 
@@ -62,12 +64,15 @@ intellijPlatformTesting.runIde {
             } as CommandLineArgumentProvider)
         }
         plugins {
-            robotServerPlugin(remoteRobotVersion)
+            localPlugin(project.dependencies.project(path: ':robot-server-plugin'))
         }
     }
 }
 
 test {
+    // UI results depend on the running IDE and must never be reused from an earlier Gradle invocation.
+    outputs.upToDateWhen { false }
+
     // enable here nad in runIdeForUiTests block - to log the retrofit HTTP calls
     // systemProperty "debug-retrofit", "enable"
 

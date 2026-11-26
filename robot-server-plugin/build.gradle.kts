@@ -9,7 +9,6 @@ val robotServerVersion = if (System.getenv("SNAPSHOT") == null) {
 version = robotServerVersion
 
 repositories {
-    maven("https://repo.labs.intellij.net/intellij")
     intellijPlatform {
         defaultRepositories()
     }
@@ -23,7 +22,7 @@ dependencies {
     api(project(":robot-server-core"))
     api(project(":test-recorder"))
 
-    implementation(platform("io.ktor:ktor-bom:2.3.11"))
+    implementation(platform("io.ktor:ktor-bom:3.6.1"))
     implementation("io.ktor:ktor-server-core")
     implementation("io.ktor:ktor-server-netty")
     implementation("io.ktor:ktor-server-content-negotiation")
@@ -35,7 +34,9 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.0")
 
     intellijPlatform {
-        intellijIdeaCommunity("2024.1")
+        val localIdePath = providers.gradleProperty("localIdePath").orNull
+        if (localIdePath != null) local(localIdePath)
+        else intellijIdea(providers.gradleProperty("ideVersion").get())
     }
 }
 

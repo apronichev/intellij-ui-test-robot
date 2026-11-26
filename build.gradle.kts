@@ -1,6 +1,6 @@
 plugins {
-    id("org.jetbrains.kotlin.jvm") version "1.9.23"
-    id("org.jetbrains.intellij.platform") version "2.3.0"
+    id("org.jetbrains.kotlin.jvm") version "2.4.20"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 repositories {
@@ -13,7 +13,9 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2024.1")
+        val localIdePath = providers.gradleProperty("localIdePath").orNull
+        if (localIdePath != null) local(localIdePath)
+        else intellijIdea(providers.gradleProperty("ideVersion").get())
     }
 }
 
@@ -26,7 +28,7 @@ subprojects {
     group = "com.intellij.remoterobot"
 
     kotlin {
-        jvmToolchain(11)
+        jvmToolchain(25)
     }
 
     repositories {
